@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Competency Analysis — Business Transformation Framework</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --navy: #0B1F3A;
+    --navy-mid: #1A3560;
+    --blue: #1E5FA8;
+    --blue-light: #4A90D9;
+    --gold: #C8963E;
+    --gold-light: #F0C06A;
+    --cream: #FAF8F4;
+    --cream-dark: #F0EDE5;
+    --text: #1A1A2E;
+    --text-mid: #4A5568;
+    --text-light: #8896A8;
+    --white: #FFFFFF;
+    --action: #C0392B;
+    --process: #1A5276;
+    --people: #1E8449;
+    --idea: #6C3483;
+    --radius: 12px;
+    --shadow: 0 4px 24px rgba(11,31,58,0.10);
+    --shadow-lg: 0 12px 48px rgba(11,31,58,0.16);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    background: var(--navy);
+    padding: 18px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.2);
+  }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-mark {
+    width: 36px; height: 36px; background: var(--gold);
+    border-radius: 8px; display: flex; align-items: center;
+    justify-content: center; font-size: 16px; font-weight: 600;
+    color: var(--navy); font-family: 'DM Serif Display', serif;
+  }
+  .logo-text { color: var(--white); font-size: 15px; font-weight: 500; }
+  .logo-sub { color: var(--gold-light); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .header-right { color: rgba(255,255,255,0.5); font-size: 13px; }
+
+  /* ── SCREENS ── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .container { max-width: 760px; margin: 0 auto; padding: 48px 24px; }
+
+  /* ── INTRO ── */
+  .intro-hero {
+    text-align: center;
+    padding: 60px 32px 40px;
+    background: linear-gradient(160deg, var(--navy) 0%, var(--navy-mid) 100%);
+    border-radius: var(--radius);
+    color: var(--white);
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .intro-hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 240px; height: 240px;
+    background: radial-gradient(circle, rgba(200,150,62,0.15) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .intro-hero::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: -40px;
+    width: 180px; height: 180px;
+    background: radial-gradient(circle, rgba(74,144,217,0.12) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero-eyebrow {
+    font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--gold-light); margin-bottom: 16px;
+  }
+  .hero-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 42px; line-height: 1.15;
+    color: var(--white);
+    margin-bottom: 16px;
+  }
+  .hero-title em { font-style: italic; color: var(--gold-light); }
+  .hero-subtitle { font-size: 16px; color: rgba(255,255,255,0.7); max-width: 480px; margin: 0 auto 32px; }
+
+  .stats-row {
+    display: flex; gap: 16px; justify-content: center;
+    flex-wrap: wrap; margin-bottom: 36px;
+  }
+  .stat-pill {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 40px;
+    padding: 8px 20px;
+    font-size: 13px; color: rgba(255,255,255,0.85);
+  }
+  .stat-pill strong { color: var(--gold-light); }
+
+  /* ── INTAKE FORM ── */
+  .intake-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 32px;
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+  }
+  .intake-card h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px; color: var(--navy);
+    margin-bottom: 6px;
+  }
+  .intake-card p { font-size: 14px; color: var(--text-mid); margin-bottom: 24px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .form-row.full { grid-template-columns: 1fr; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 12px; font-weight: 500; color: var(--text-mid); letter-spacing: 0.04em; text-transform: uppercase; }
+  .field input, .field select {
+    padding: 11px 14px;
+    border: 1.5px solid #E2E8F0;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    background: var(--cream);
+    transition: border-color 0.2s;
+  }
+  .field input:focus, .field select:focus {
+    outline: none;
+    border-color: var(--blue);
+    background: var(--white);
+  }
+
+  /* ── BUTTONS ── */
+  .btn {
+    padding: 12px 28px;
+    border-radius: 8px;
+    border: none;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-primary {
+    background: var(--navy);
+    color: var(--white);
+  }
+  .btn-primary:hover { background: var(--navy-mid); transform: translateY(-1px); box-shadow: var(--shadow); }
+  .btn-gold {
+    background: var(--gold);
+    color: var(--white);
+  }
+  .btn-gold:hover { background: #b5862e; transform: translateY(-1px); }
+  .btn-outline {
+    background: transparent;
+    border: 1.5px solid var(--navy);
+    color: var(--navy);
+  }
+  .btn-outline:hover { background: var(--navy); color: var(--white); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+
+  /* ── PROGRESS ── */
+  .progress-section {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 20px 28px;
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .progress-info { flex: 1; }
+  .progress-title { font-size: 13px; font-weight: 600; color: var(--navy); margin-bottom: 8px; }
+  .prog-track { height: 6px; background: var(--cream-dark); border-radius: 3px; }
+  .prog-fill { height: 6px; background: linear-gradient(90deg, var(--blue), var(--gold)); border-radius: 3px; transition: width 0.4s ease; }
+  .progress-count { font-size: 28px; font-weight: 300; color: var(--navy); text-align: right; white-space: nowrap; }
+  .progress-count span { font-size: 13px; color: var(--text-light); display: block; }
+
+  /* ── STATEMENTS ── */
+  .page-label {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--blue);
+    margin-bottom: 14px;
+  }
+  .cards-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+  .stmt-card {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 16px 18px;
+    background: var(--white);
+    border: 1.5px solid #E8EDF2;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .stmt-card:hover { border-color: var(--blue-light); box-shadow: 0 2px 12px rgba(30,95,168,0.08); }
+  .stmt-card.sel {
+    border-color: var(--blue);
+    background: #EEF5FF;
+    box-shadow: 0 2px 12px rgba(30,95,168,0.12);
+  }
+  .stmt-num {
+    min-width: 28px; height: 28px;
+    border-radius: 6px;
+    background: var(--cream-dark);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; color: var(--text-light);
+    margin-top: 1px; flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .stmt-card.sel .stmt-num { background: var(--blue); color: var(--white); }
+  .stmt-body { flex: 1; }
+  .stmt-hi { font-size: 14px; font-weight: 500; color: var(--text); line-height: 1.55; }
+  .stmt-en { font-size: 12px; color: var(--text-light); margin-top: 3px; font-style: italic; }
+  .check-icon {
+    width: 22px; height: 22px; min-width: 22px;
+    border-radius: 50%;
+    border: 1.5px solid #CBD5E0;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 3px; flex-shrink: 0; transition: all 0.15s;
+  }
+  .stmt-card.sel .check-icon { background: var(--blue); border-color: var(--blue); }
+  .check-icon svg { display: none; }
+  .stmt-card.sel .check-icon svg { display: block; }
+
+  .nav-row {
+    display: flex; justify-content: space-between;
+    align-items: center; gap: 12px;
+    padding: 20px 0 8px;
+  }
+  .page-dots { display: flex; gap: 6px; }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--cream-dark); transition: all 0.2s;
+  }
+  .dot.active { background: var(--blue); width: 20px; border-radius: 4px; }
+  .dot.done { background: var(--blue-light); }
+
+  /* ── RESULTS ── */
+  .result-hero {
+    background: linear-gradient(135deg, var(--navy) 0%, #2C4A7E 100%);
+    border-radius: var(--radius);
+    padding: 36px 32px;
+    color: var(--white);
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .result-hero::before {
+    content: ''; position: absolute;
+    top: 0; right: 0; width: 200px; height: 200px;
+    background: radial-gradient(circle at top right, rgba(200,150,62,0.2), transparent 60%);
+  }
+  .result-client { font-size: 13px; color: rgba(255,255,255,0.6); margin-bottom: 4px; }
+  .result-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 30px; color: var(--white); margin-bottom: 8px;
+  }
+  .result-date { font-size: 12px; color: rgba(255,255,255,0.45); }
+  .dominant-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(200,150,62,0.2);
+    border: 1px solid rgba(200,150,62,0.4);
+    border-radius: 40px;
+    padding: 6px 16px;
+    font-size: 13px; color: var(--gold-light);
+    margin-top: 16px;
+  }
+
+  .scores-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 24px; }
+  .score-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 20px 16px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    border-top: 4px solid transparent;
+    transition: transform 0.2s;
+  }
+  .score-card:hover { transform: translateY(-2px); }
+  .score-val { font-size: 36px; font-weight: 300; line-height: 1; margin-bottom: 4px; }
+  .score-max { font-size: 14px; color: var(--text-light); }
+  .score-name { font-size: 12px; font-weight: 600; color: var(--text-mid); margin: 8px 0 6px; letter-spacing: 0.04em; }
+  .score-bar-bg { height: 4px; background: var(--cream-dark); border-radius: 2px; }
+  .score-bar { height: 4px; border-radius: 2px; transition: width 1s ease; }
+
+  .chart-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+  }
+  .chart-card h3 {
+    font-size: 14px; font-weight: 600; color: var(--navy);
+    margin-bottom: 20px; letter-spacing: 0.02em;
+  }
+  .chart-wrap { position: relative; width: 100%; height: 280px; }
+
+  .style-cards { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+  .style-detail-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    box-shadow: var(--shadow);
+    border-left: 4px solid transparent;
+    display: flex; gap: 20px; align-items: flex-start;
+  }
+  .style-icon {
+    width: 44px; height: 44px; min-width: 44px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .style-detail-body { flex: 1; }
+  .style-detail-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .style-detail-name { font-size: 15px; font-weight: 600; color: var(--navy); }
+  .style-score-badge {
+    font-size: 11px; font-weight: 600; padding: 3px 10px;
+    border-radius: 20px; color: var(--white);
+  }
+  .style-keywords { font-size: 11px; color: var(--text-light); margin-bottom: 8px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .style-desc-text { font-size: 13px; color: var(--text-mid); line-height: 1.65; }
+
+  .result-actions { display: flex; gap: 12px; flex-wrap: wrap; padding: 8px 0 16px; }
+
+  /* ── PDF-ONLY styles ── */
+  .pdf-only { display: none; }
+
+  @media (max-width: 600px) {
+    .container { padding: 24px 16px; }
+    .hero-title { font-size: 30px; }
+    .scores-grid { grid-template-columns: repeat(2,1fr); }
+    .form-row { grid-template-columns: 1fr; }
+    .site-header { padding: 14px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">
+    <div class="logo-mark">CA</div>
+    <div>
+      <div class="logo-text">Competency Analysis</div>
+      <div class="logo-sub">Business Transformation Framework</div>
+    </div>
+  </div>
+  <div class="header-right" id="header-status">40 / 80 recommended</div>
+</header>
+
+<!-- ══ SCREEN: INTRO ══ -->
+<div id="screen-intro" class="screen active">
+  <div class="container">
+    <div class="intro-hero">
+      <div class="hero-eyebrow">Business Transformation Framework</div>
+      <h1 class="hero-title">Discover Your<br><em>Communication Style</em></h1>
+      <p class="hero-subtitle">A 80-statement psychometric assessment that reveals your natural preference across four core competency dimensions.</p>
+      <div class="stats-row">
+        <div class="stat-pill"><strong>80</strong> Statements</div>
+        <div class="stat-pill"><strong>4</strong> Style Dimensions</div>
+        <div class="stat-pill"><strong>~8 min</strong> To complete</div>
+        <div class="stat-pill"><strong>Free</strong> PDF Report</div>
+      </div>
+    </div>
+
+    <div class="intake-card">
+      <h2>Before we begin</h2>
+      <p>Please fill in your details. Your personalised report will be generated at the end.</p>
+      <div class="form-row">
+        <div class="field">
+          <label>First Name *</label>
+          <input type="text" id="firstName" placeholder="e.g. Rahul" required>
+        </div>
+        <div class="field">
+          <label>Last Name</label>
+          <input type="text" id="lastName" placeholder="e.g. Sharma">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>Organisation</label>
+          <input type="text" id="orgName" placeholder="e.g. ABC Corp">
+        </div>
+        <div class="field">
+          <label>Role / Designation</label>
+          <input type="text" id="role" placeholder="e.g. Senior Manager">
+        </div>
+      </div>
+      <div class="form-row full">
+        <div class="field">
+          <label>Email Address</label>
+          <input type="email" id="email" placeholder="e.g. rahul@company.com">
+        </div>
+      </div>
+      <div style="margin-top:8px;padding:14px 16px;background:var(--cream);border-radius:8px;font-size:13px;color:var(--text-mid);border-left:3px solid var(--gold);">
+        <strong style="color:var(--navy);">Instructions:</strong> Read each statement carefully. Select all statements that genuinely apply to you. There are no right or wrong answers — respond instinctively.
+      </div>
+      <div style="margin-top:20px;">
+        <button class="btn btn-primary" onclick="startAssessment()" style="padding:14px 36px;font-size:15px;">
+          Begin Assessment →
+        </button>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:24px;">
+      <div style="background:var(--white);border-radius:var(--radius);padding:18px;border-top:4px solid var(--action);box-shadow:var(--shadow);">
+        <div style="font-size:20px;margin-bottom:6px;">⚡</div>
+        <div style="font-size:13px;font-weight:600;color:var(--navy);">Action</div>
+        <div style="font-size:12px;color:var(--text-light);margin-top:4px;">Results · Doing · Achieving</div>
+      </div>
+      <div style="background:var(--white);border-radius:var(--radius);padding:18px;border-top:4px solid var(--process);box-shadow:var(--shadow);">
+        <div style="font-size:20px;margin-bottom:6px;">🔧</div>
+        <div style="font-size:13px;font-weight:600;color:var(--navy);">Process</div>
+        <div style="font-size:12px;color:var(--text-light);margin-top:4px;">Strategy · Planning · Facts</div>
+      </div>
+      <div style="background:var(--white);border-radius:var(--radius);padding:18px;border-top:4px solid var(--people);box-shadow:var(--shadow);">
+        <div style="font-size:20px;margin-bottom:6px;">🤝</div>
+        <div style="font-size:13px;font-weight:600;color:var(--navy);">People</div>
+        <div style="font-size:12px;color:var(--text-light);margin-top:4px;">Relationships · Teamwork</div>
+      </div>
+      <div style="background:var(--white);border-radius:var(--radius);padding:18px;border-top:4px solid var(--idea);box-shadow:var(--shadow);">
+        <div style="font-size:20px;margin-bottom:6px;">💡</div>
+        <div style="font-size:13px;font-weight:600;color:var(--navy);">Idea</div>
+        <div style="font-size:12px;color:var(--text-light);margin-top:4px;">Concepts · Innovation · Why</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SCREEN: ASSESSMENT ══ -->
+<div id="screen-assess" class="screen">
+  <div class="container">
+    <div class="progress-section">
+      <div class="progress-info">
+        <div class="progress-title" id="prog-title">Page 1 of 8 · Statements 1–10</div>
+        <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+      </div>
+      <div class="progress-count">
+        <span id="sel-count">0</span>
+        <span>selected</span>
+      </div>
+    </div>
+    <div class="page-label" id="page-label">Statements 1 – 10</div>
+    <div class="cards-list" id="cards-container"></div>
+    <div class="nav-row">
+      <button class="btn btn-outline" id="btn-prev" onclick="prevPage()">← Back</button>
+      <div class="page-dots" id="page-dots"></div>
+      <button class="btn btn-primary" id="btn-next" onclick="nextPage()">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SCREEN: RESULTS ══ -->
+<div id="screen-result" class="screen">
+  <div class="container" id="result-container">
+    <div class="result-hero">
+      <div class="result-client">Assessment Report</div>
+      <div class="result-name" id="res-name">—</div>
+      <div id="res-org" style="font-size:13px;color:rgba(255,255,255,0.5);"></div>
+      <div class="result-date" id="res-date"></div>
+      <div class="dominant-tag" id="res-dominant">⭐ Dominant Style: —</div>
+    </div>
+
+    <div class="scores-grid" id="scores-grid"></div>
+
+    <div class="chart-card">
+      <h3>Communication Style Profile</h3>
+      <div class="chart-wrap">
+        <canvas id="radarChart" role="img" aria-label="Radar chart showing 4 competency style scores"></canvas>
+      </div>
+    </div>
+
+    <div class="style-cards" id="style-cards"></div>
+
+    <div class="result-actions">
+      <button class="btn btn-gold" onclick="downloadPDF()">⬇ Download PDF Report</button>
+      <button class="btn btn-outline" onclick="resetAll()">↺ New Assessment</button>
+    </div>
+
+    <div style="font-size:12px;color:var(--text-light);padding:8px 0 24px;border-top:1px solid var(--cream-dark);margin-top:8px;">
+      Business Transformation Framework · Competency Analysis Tool · Results are confidential and for development purposes only.
+    </div>
+  </div>
+</div>
+
+<script>
+const statements = [
+  {id:1,hi:"मुझे कुछ न कुछ कार्य करते रहना पसंद है।",en:"I like action (liveliness, movement, happening)"},
+  {id:2,hi:"मैं अपनी समस्याओं से व्यवस्थित तरीके से निपटता हूँ।",en:"I deal with problems in a systematic way"},
+  {id:3,hi:"मेरा मानना है कि टीम के रुप में कार्य करना अधिक प्रभावी होता है।",en:"Teams are more effective than individuals"},
+  {id:4,hi:"मुझे नवाचार बहुत अधिक पसंद है।",en:"I enjoy innovation very much"},
+  {id:5,hi:"मैं अतीत की तुलना में भविष्य पर अधिक ध्यान देता हूँ।",en:"I am more interested in the future than in the past"},
+  {id:6,hi:"मुझे लोगों के साथ काम करना पसंद है।",en:"I enjoy working with people"},
+  {id:7,hi:"मुझे सामूहिक बैठकों में भाग लेना अच्छा लगता है।",en:"I like to attend well organized group meetings"},
+  {id:8,hi:"मेरे लिए किसी कार्य को समय-सीमा के अंदर पूरा करना महत्वपूर्ण है।",en:"Deadlines are important for me"},
+  {id:9,hi:"मैं किसी कार्य को करने में विलंब नहीं करता हूँ।",en:"I cannot stand procrastination"},
+  {id:10,hi:"मेरा मानना है कि किसी नए विचार का इस्तेमाल करने से पहले उसका परीक्षण किया जाना चाहिए।",en:"New ideas have to be tested before being used"},
+  {id:11,hi:"मैं दूसरों के साथ बातचीत करने में मिलने वाली प्रेरणा का आनंद लेता हूँ।",en:"I enjoy the stimulation of interaction with others"},
+  {id:12,hi:"मैं हमेशा नई संभावनाओं की तलाश में रहता हूँ।",en:"I am always looking for new possibilities"},
+  {id:13,hi:"मैं अपने स्वयं के लिए लक्ष्य स्थापित करना चाहता हूँ।",en:"I want to set up my own objectives"},
+  {id:14,hi:"मैं कोई कार्य शुरू करता हूँ तो मैं उसे समाप्त करके ही दम लेता हूँ।",en:"When I start something, I go through until the end"},
+  {id:15,hi:"मैं हमेशा दूसरों की भावनाओं को समझने की कोशिश करता हूँ।",en:"I try to understand other people's emotions"},
+  {id:16,hi:"मैं अपने साथ काम कर रहे लोगों के लिए चुनौती खड़ा करता हूँ।",en:"I do challenge people around me"},
+  {id:17,hi:"मैं अपने कार्य प्रदर्शन पर प्रतिक्रिया जानने के लिए तैयार रहता हूँ।",en:"I look forward to receiving feedback on my performance"},
+  {id:18,hi:"मुझे किसी कार्य को करने में चरण-दर-चरण दृष्टिकोण अधिक प्रभावी लगता है।",en:"I find the step-by-step approach very effective"},
+  {id:19,hi:"मुझे लगता है कि मैं लोगों को जल्द समझ जाता हूँ।",en:"I think I am good at reading people"},
+  {id:20,hi:"मुझे किसी समस्या को रचनात्मक ढंग से हल करना पसंद है।",en:"I like creative problem solving"},
+  {id:21,hi:"मैं खुले विचारों का हूँ और हमेशा ऐसा ही प्रदर्शित करता हूँ।",en:"I extrapolate and project all the time"},
+  {id:22,hi:"मैं दूसरों की जरूरतों के प्रति संवेदनशील हूँ।",en:"I am sensitive to others' needs"},
+  {id:23,hi:"योजना सफलता की कुंजी है।",en:"Planning is the key to success"},
+  {id:24,hi:"मैं लंबे विचार-विमर्श के दौरान ऊब जाता हूँ।",en:"I become impatient with long deliberations"},
+  {id:25,hi:"मैं दबाव में शांत रहता हूँ।",en:"I am cool under pressure"},
+  {id:26,hi:"मैं अनुभव को अधिक महत्व देता हूँ।",en:"I value experience very much"},
+  {id:27,hi:"मैं लोगों की बात सुनता हूँ।",en:"I listen to people"},
+  {id:28,hi:"लोग कहते हैं कि मैं किसी बात को बहुत तेजी से सोच लेता हूँ।",en:"People say that I am a fast thinker"},
+  {id:29,hi:"मेरे लिए सहयोग करना महत्वपूर्ण है।",en:"Cooperation is a key word for me"},
+  {id:30,hi:"मैं विकल्पों की जांच करने के लिए तार्किक तरीकों का उपयोग करता हूँ।",en:"I use logical methods to test alternatives"},
+  {id:31,hi:"मुझे एक वक्त पर कई प्रोजेक्ट्स हैंडल करना पसंद है।",en:"I like to handle several projects at the same time"},
+  {id:32,hi:"मैं हमेशा अपने आप से सवाल करता हूँ।",en:"I always question myself"},
+  {id:33,hi:"मैं किसी कार्य को करके सीखता हूँ।",en:"I learn by doing"},
+  {id:34,hi:"मेरा मानना है कि मेरे दिमाग की बात मेरा दिल मानता है।",en:"I believe that my head rules my heart"},
+  {id:35,hi:"मैं पहले ही जान सकता हूँ कि किसी कार्य पर दूसरों की प्रतिक्रिया क्या हो सकती है।",en:"I can predict how others may react to a certain action"},
+  {id:36,hi:"मुझे विस्तृत जानकारी लेना पसंद नहीं है।",en:"I do not like details"},
+  {id:37,hi:"कोई कार्य करने से पहले विश्लेषण किया जाना चाहिए।",en:"Analysis should always precede action"},
+  {id:38,hi:"मैं किसी ग्रुप के माहौल का मूल्यांकन करने में सक्षम हूँ।",en:"I am able to assess the climate of a group"},
+  {id:39,hi:"मुझे काम शुरू करने और खत्म न करने की आदत है।",en:"I have a tendency to start things and not finish them up"},
+  {id:40,hi:"मुझे लगता है कि मैं अच्छे एवं सही निर्णय ले सकता हूँ।",en:"I perceive myself as decisive"},
+  {id:41,hi:"मुझे चुनौतीपूर्ण कार्य करना पसंद हैं।",en:"I search for challenging tasks"},
+  {id:42,hi:"मैं अवलोकन और डेटा पर भरोसा करता हूँ।",en:"I rely on observation and data"},
+  {id:43,hi:"मैं अपनी भावनाओं को खुलकर व्यक्त कर सकता हूँ।",en:"I can express my feelings openly"},
+  {id:44,hi:"मैं नए प्रोजेक्ट्स डिजाइन करना पसंद करता हूँ।",en:"I like to design new projects"},
+  {id:45,hi:"मुझे पढ़ना पसंद है।",en:"I enjoy reading very much"},
+  {id:46,hi:"मैं अपने आप को दूसरों के साथ मिलकर काम करने वाला मानता हूँ।",en:"I perceive myself as a facilitator"},
+  {id:47,hi:"मैं एक समय में एक ही समस्या पर ध्यान केंद्रित करना चाहता हूँ।",en:"I like to focus on one issue at a time"},
+  {id:48,hi:"मुझे अपने लक्ष्य को पूरा करना पसंद है।",en:"I like to achieve"},
+  {id:49,hi:"मैं दूसरों के बारे में जानना पसंद करता हूँ।",en:"I enjoy learning about others"},
+  {id:50,hi:"मुझे विविधता पसंद है।",en:"I like variety"},
+  {id:51,hi:"तथ्यों से सारी जानकारी मिल जाती है।",en:"Facts speak for themselves"},
+  {id:52,hi:"मैं अपनी कल्पना जितना संभव हो उतना उपयोग करता हूँ।",en:"I use my imagination as much as possible"},
+  {id:53,hi:"मैं किसी कार्य के धीरे धीरे होने पर अपना धैर्य खो देता हूँ।",en:"I am impatient with long slow assignments"},
+  {id:54,hi:"मेरा दिमाग हर वक्त काम करता रहता है।",en:"My mind never stops working"},
+  {id:55,hi:"महत्वपूर्ण निर्णय सावधानीपूर्वक तरीके से किया जाना चाहिए।",en:"Key decisions have to be made in a cautious way"},
+  {id:56,hi:"मेरा मानना है कि किसी काम को करने के लिए लोगों को एक-दूसरे की जरूरत होती है।",en:"People need each other to get work done"},
+  {id:57,hi:"मैं आमतौर पर बहुत ज्यादा सोचे बिना निर्णय लेता हूँ।",en:"I usually make decisions without thinking too much"},
+  {id:58,hi:"भावनाएं समस्याएं पैदा करती हैं।",en:"Emotions create problems"},
+  {id:59,hi:"जब मुझे कोई दूसरा पसंद करता है तो मुझे अच्छा लगता है।",en:"I like to be liked by others"},
+  {id:60,hi:"मैं कोई भी निर्णय बहुत जल्द ले सकता हूँ।",en:"I can put two and two together very quickly"},
+  {id:61,hi:"मैं लोगों पर अपने नए विचारों को आजमाने की कोशिश करता हूँ।",en:"I try out my new ideas on people"},
+  {id:62,hi:"मैं वैज्ञानिक दृष्टिकोण में विश्वास करता हूँ।",en:"I believe in the scientific approach"},
+  {id:63,hi:"मुझे काम करना पसंद है।",en:"I like to get things done"},
+  {id:64,hi:"अच्छे संबंध आवश्यक हैं।",en:"Good relationships are essential"},
+  {id:65,hi:"मैं आवेगी हूँ।",en:"I am impulsive (spontaneous, instinctive)"},
+  {id:66,hi:"मैं लोगों की अलग अलग विशेषताओं को स्वीकार करता हूँ।",en:"I accept difference in people"},
+  {id:67,hi:"लोगों के साथ बातचीत खुद व खुद खत्म हो जाती है।",en:"Communicating with people is an end in itself"},
+  {id:68,hi:"मुझे बौद्धिक रूप से प्रेरित होना पसंद है।",en:"I like to be intellectually stimulated"},
+  {id:69,hi:"मुझे व्यवस्थित करना पसंद है।",en:"I like to organize"},
+  {id:70,hi:"मैं आम तौर पर एक काम को करते करते दूसरा काम करने लगता हूँ।",en:"I usually jump from one task to another"},
+  {id:71,hi:"लोगों से बात करना और उनके साथ काम करना एक रचनात्मक कला है।",en:"Talking and working with people is a creative art"},
+  {id:72,hi:"आत्म-वास्तविकता मेरे लिए महत्वपूर्ण है।",en:"Self-actualization is a key word for me"},
+  {id:73,hi:"मुझे नए नए विचार पसंद हैं।",en:"I enjoy playing with ideas"},
+  {id:74,hi:"मैं अपना समय बर्बाद करना पसंद नहीं है।",en:"I dislike wasting my time"},
+  {id:75,hi:"मुझे वो कार्य करना पसंद है जो मुझे अच्छा लगता है।",en:"I enjoy doing what I am good at"},
+  {id:76,hi:"मैं दूसरों के साथ बातचीत करके सीखता हूँ।",en:"I learn by interacting with others"},
+  {id:77,hi:"मुझे बिना मतलब की बातचीत दिलचस्प और मनोरंजक लगती है।",en:"I find abstract interactions interesting and enjoyable"},
+  {id:78,hi:"मुझे विस्तृत विवरण पसंद है।",en:"I am patient with details"},
+  {id:79,hi:"मुझे सिर्फ काम की बात पसंद है।",en:"I like brief, to the point statements"},
+  {id:80,hi:"मुझमें आत्मविश्वास है।",en:"I feel confident in myself"}
+];
+
+const styleMap={1:[1,8,9,13,17,24,26,31,33,40,41,48,50,53,57,63,65,70,74,79],2:[2,7,10,14,18,23,25,30,34,37,42,47,51,55,58,62,66,69,75,78],3:[3,6,11,15,19,22,27,29,35,38,43,46,49,56,59,64,67,71,76,80],4:[4,5,12,16,20,21,28,32,36,39,44,45,52,54,60,61,68,72,73,77]};
+
+const styleInfo={
+  1:{name:"Action",abbr:"A",color:"#C0392B",light:"#FDECEA",icon:"⚡",what:"What",desc:"You are results-oriented, decisive, and driven by achieving concrete goals. You prefer direct communication, quick decisions, and dislike unnecessary delays. You thrive under pressure and are motivated by challenges and measurable outcomes.",keywords:"Results · Objectives · Achieving · Doing"},
+  2:{name:"Process",abbr:"PR",color:"#1A5276",light:"#EAF2FF",icon:"🔧",what:"How",desc:"You are systematic, methodical, and detail-oriented. You believe in planning before action, relying on data and logical analysis. You prefer structured environments and are skilled at organising complex information into clear frameworks.",keywords:"Strategies · Organisation · Facts"},
+  3:{name:"People",abbr:"PE",color:"#1E8449",light:"#EAFAF1",icon:"🤝",what:"Who",desc:"You are empathetic, collaborative, and relationship-focused. You believe people need each other to succeed and invest deeply in understanding others' emotions and building trust. Communication and teamwork are your natural strengths.",keywords:"Communication · Relationships · Teamwork"},
+  4:{name:"Idea",abbr:"I",color:"#6C3483",light:"#F5EEF8",icon:"💡",what:"Why",desc:"You are visionary, curious, and innovation-driven. You love exploring possibilities, thinking conceptually, and challenging the status quo. You're stimulated by abstract thinking, creativity, and the pursuit of new knowledge.",keywords:"Concepts · Theories · Innovation"}
+};
+
+const PAGE_SIZE=10;
+let selected=new Set();
+let currentPage=0;
+const totalPages=Math.ceil(statements.length/PAGE_SIZE);
+let clientData={};
+
+function startAssessment(){
+  const fn=document.getElementById('firstName').value.trim();
+  if(!fn){alert('Please enter your first name to continue.');document.getElementById('firstName').focus();return;}
+  clientData={
+    firstName:fn,
+    lastName:document.getElementById('lastName').value.trim(),
+    org:document.getElementById('orgName').value.trim(),
+    role:document.getElementById('role').value.trim(),
+    email:document.getElementById('email').value.trim(),
+    date:new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})
+  };
+  showScreen('screen-assess');
+  renderPage();
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function renderPage(){
+  const start=currentPage*PAGE_SIZE;
+  const end=Math.min(start+PAGE_SIZE,statements.length);
+  const pct=Math.round(((currentPage)/totalPages)*100);
+
+  document.getElementById('prog-title').textContent=`Page ${currentPage+1} of ${totalPages} · Statements ${start+1}–${end}`;
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('sel-count').textContent=selected.size;
+  document.getElementById('page-label').textContent=`Statements ${start+1} – ${end}`;
+  document.getElementById('btn-prev').disabled=currentPage===0;
+  document.getElementById('btn-next').textContent=currentPage===totalPages-1?'View My Results →':'Next →';
+  document.getElementById('header-status').textContent=`${selected.size} of 80 selected`;
+
+  // dots
+  const dots=document.getElementById('page-dots');
+  dots.innerHTML='';
+  for(let i=0;i<totalPages;i++){
+    const d=document.createElement('div');
+    d.className='dot'+(i===currentPage?' active':i<currentPage?' done':'');
+    dots.appendChild(d);
+  }
+
+  const container=document.getElementById('cards-container');
+  container.innerHTML='';
+  statements.slice(start,end).forEach(s=>{
+    const div=document.createElement('div');
+    div.className='stmt-card'+(selected.has(s.id)?' sel':'');
+    div.innerHTML=`<div class="stmt-num">${s.id}</div><div class="stmt-body"><div class="stmt-hi">${s.hi}</div><div class="stmt-en">${s.en}</div></div><div class="check-icon"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6L5 9L10 3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
+    div.onclick=()=>{
+      if(selected.has(s.id)){selected.delete(s.id);div.classList.remove('sel');}
+      else{selected.add(s.id);div.classList.add('sel');}
+      document.getElementById('sel-count').textContent=selected.size;
+      document.getElementById('header-status').textContent=`${selected.size} of 80 selected`;
+    };
+    container.appendChild(div);
+  });
+}
+
+function nextPage(){if(currentPage<totalPages-1){currentPage++;renderPage();window.scrollTo(0,0);}else showResults();}
+function prevPage(){if(currentPage>0){currentPage--;renderPage();window.scrollTo(0,0);}}
+
+function showResults(){
+  const scores={1:0,2:0,3:0,4:0};
+  selected.forEach(id=>{for(let s=1;s<=4;s++)if(styleMap[s].includes(id))scores[s]++;});
+  const sorted=[1,2,3,4].sort((a,b)=>scores[b]-scores[a]);
+  const dom=sorted[0];
+  const fullName=(clientData.firstName+' '+(clientData.lastName||'')).trim();
+
+  document.getElementById('res-name').textContent=fullName;
+  document.getElementById('res-org').textContent=[clientData.role,clientData.org].filter(Boolean).join(' · ');
+  document.getElementById('res-date').textContent='Assessment Date: '+clientData.date;
+  document.getElementById('res-dominant').textContent=`★ Dominant Style: ${styleInfo[dom].name} (${styleInfo[dom].abbr}) — ${scores[dom]}/20`;
+
+  // score cards
+  const sg=document.getElementById('scores-grid');
+  sg.innerHTML='';
+  [1,2,3,4].forEach(s=>{
+    const info=styleInfo[s];
+    const pct=Math.round((scores[s]/20)*100);
+    const isDom=s===dom;
+    sg.innerHTML+=`<div class="score-card" style="border-top-color:${info.color}${isDom?';box-shadow:0 4px 20px '+info.color+'33':''}">`+
+      `<div class="score-val" style="color:${info.color}">${scores[s]}<span class="score-max">/20</span></div>`+
+      `<div class="score-name">${info.abbr} · ${info.name}</div>`+
+      `<div class="score-bar-bg"><div class="score-bar" style="width:${pct}%;background:${info.color}"></div></div>`+
+      (isDom?`<div style="margin-top:8px;font-size:10px;font-weight:600;color:${info.color};letter-spacing:.06em;">DOMINANT</div>`:'')+
+    `</div>`;
+  });
+
+  // style details
+  const sc=document.getElementById('style-cards');
+  sc.innerHTML='';
+  sorted.forEach((s,i)=>{
+    const info=styleInfo[s];
+    sc.innerHTML+=`<div class="style-detail-card" style="border-left-color:${info.color}">`+
+      `<div class="style-icon" style="background:${info.light}">${info.icon}</div>`+
+      `<div class="style-detail-body">`+
+        `<div class="style-detail-head">`+
+          `<span class="style-detail-name">${info.name} (${info.abbr})</span>`+
+          `<span class="style-score-badge" style="background:${info.color}">${scores[s]}/20</span>`+
+          (i===0?`<span style="font-size:10px;font-weight:600;color:${info.color};letter-spacing:.06em;">✦ DOMINANT</span>`:'')+
+        `</div>`+
+        `<div class="style-keywords">${info.what} &nbsp;·&nbsp; ${info.keywords}</div>`+
+        `<div class="style-desc-text">${info.desc}</div>`+
+      `</div>`+
+    `</div>`;
+  });
+
+  showScreen('screen-result');
+  document.getElementById('prog-fill').style.width='100%';
+  document.getElementById('header-status').textContent='Assessment complete';
+
+  setTimeout(()=>{
+    const ctx=document.getElementById('radarChart').getContext('2d');
+    new Chart(ctx,{
+      type:'radar',
+      data:{
+        labels:['Action (A)','Process (PR)','People (PE)','Idea (I)'],
+        datasets:[{
+          label:'Score',
+          data:[scores[1],scores[2],scores[3],scores[4]],
+          backgroundColor:'rgba(26,53,96,0.12)',
+          borderColor:'#1A3560',
+          borderWidth:2.5,
+          pointBackgroundColor:['#C0392B','#1A5276','#1E8449','#6C3483'],
+          pointRadius:6,
+          pointHoverRadius:8
+        }]
+      },
+      options:{
+        responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{display:false}},
+        scales:{r:{min:0,max:20,ticks:{stepSize:5,font:{size:11},backdropColor:'transparent'},pointLabels:{font:{size:13,weight:'500'}},grid:{color:'rgba(0,0,0,0.08)'}}}
+      }
+    });
+  },400);
+}
+
+function downloadPDF(){
+  const btn=document.querySelector('.btn-gold');
+  btn.textContent='Generating PDF…';
+  btn.disabled=true;
+  const el=document.getElementById('result-container');
+  html2canvas(el,{scale:2,useCORS:true,backgroundColor:'#FAF8F4',logging:false}).then(canvas=>{
+    const {jsPDF}=window.jspdf;
+    const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+    const imgW=210;
+    const imgH=(canvas.height*imgW)/canvas.width;
+    let y=0;
+    const pageH=297;
+    while(y<imgH){
+      if(y>0)pdf.addPage();
+      pdf.addImage(canvas.toDataURL('image/jpeg',0.92),'JPEG',0,-y,imgW,imgH);
+      y+=pageH;
+    }
+    const fname=(document.getElementById('res-name').textContent||'Client').replace(/\s+/g,'_');
+    pdf.save(`Competency_Report_${fname}.pdf`);
+    btn.textContent='⬇ Download PDF Report';
+    btn.disabled=false;
+  });
+}
+
+function resetAll(){
+  selected.clear();
+  currentPage=0;
+  clientData={};
+  document.getElementById('firstName').value='';
+  document.getElementById('lastName').value='';
+  document.getElementById('orgName').value='';
+  document.getElementById('role').value='';
+  document.getElementById('email').value='';
+  showScreen('screen-intro');
+}
+</script>
+</body>
+</html>
